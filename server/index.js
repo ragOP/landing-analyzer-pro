@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import puppeteer from "puppeteer";
 
 const PORT = Number(process.env.PORT) || 3001;
 const NAV_TIMEOUT_MS = Number(process.env.NAV_TIMEOUT_MS) || 60000;
@@ -138,11 +137,41 @@ function detectTrackers(scripts, pageHtml) {
   return found;
 }
 
-async function analyzeUrl(targetUrl) {
-  const browser = await puppeteer.launch({
+/** Local dev: bundled Chrome via `puppeteer`. Render: `@sparticuz/chromium` + `puppeteer-core`. */
+async function launchBrowser() {
+  const sandboxArgs = ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"];
+
+  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
+    const { default: puppeteer } = await import("puppeteer-core");
+    return puppeteer.launch({
+      headless: true,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH,
+      args: sandboxArgs,
+    });
+  }
+
+  if (process.env.RENDER === "true") {
+    const [{ default: puppeteer }, { default: chromium }] = await Promise.all([
+      import("puppeteer-core"),
+      import("@sparticuz/chromium"),
+    ]);
+    return puppeteer.launch({
+      args: [...chromium.args, ...sandboxArgs],
+      defaultViewport: chromium.defaultViewport,
+      executablePath: await chromium.executablePath(),
+      headless: chromium.headless,
+    });
+  }
+
+  const { default: puppeteer } = await import("puppeteer");
+  return puppeteer.launch({
     headless: true,
-    args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-dev-shm-usage"],
+    args: sandboxArgs,
   });
+}
+
+async function analyzeUrl(targetUrl) {
+  const browser = await launchBrowser();
 
   try {
     const page = await browser.newPage();

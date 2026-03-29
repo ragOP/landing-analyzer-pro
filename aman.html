@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Landing Analyzer Pro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-sans: "Instrument Sans", system-ui, sans-serif;
+        --font-display: "Outfit", system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        background: #020617;
+        color: #f1f5f9;
+        -webkit-font-smoothing: antialiased;
+      }
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(to bottom, #0f172a, #0f172a 40%, #020617);
+      }
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.35;
+        background-image: linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+        background-size: 48px 48px;
+        mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+        -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent);
+      }
+      .glow-top {
+        position: fixed;
+        top: -10rem;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 720px;
+        height: 420px;
+        border-radius: 50%;
+        background: rgba(79, 70, 229, 0.2);
+        filter: blur(120px);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .glow-br {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+        width: 20rem;
+        height: 20rem;
+        border-radius: 50%;
+        background: rgba(124, 58, 237, 0.15);
+        filter: blur(100px);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .wrap {
+        position: relative;
+        z-index: 10;
+        max-width: 72rem;
+        margin: 0 auto;
+        padding: 3rem 1rem 6rem;
+      }
+      @media (min-width: 640px) {
+        .wrap {
+          padding-left: 1.5rem;
+          padding-right: 1.5rem;
+          padding-top: 4rem;
+        }
+      }
+      .text-center {
+        text-align: center;
+      }
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+        padding: 0.375rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: rgba(199, 210, 254, 0.9);
+        border: 1px solid rgba(99, 102, 241, 0.25);
+        border-radius: 9999px;
+        background: rgba(99, 102, 241, 0.1);
+        backdrop-filter: blur(12px);
+      }
+      .text-gradient {
+        background: linear-gradient(to right, #a5b4fc, #c4b5fd, #f0abfc);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.25rem, 5vw, 3.75rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin: 0;
+        line-height: 1.1;
+      }
+      .sub {
+        margin: 1rem auto 0;
+        max-width: 36rem;
+        font-size: 1rem;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+      @media (min-width: 640px) {
+        .sub {
+          font-size: 1.125rem;
+        }
+      }
+      .stack {
+        margin: 3rem auto 0;
+        max-width: 48rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+      }
+      .glass-panel {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      .card-inner {
+        position: relative;
+        padding: 1.5rem;
+      }
+      @media (min-width: 640px) {
+        .card-inner {
+          padding: 2rem;
+        }
+      }
+      .label-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #cbd5e1;
+        margin-bottom: 1rem;
+      }
+      .row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      @media (min-width: 640px) {
+        .row {
+          flex-direction: row;
+          align-items: stretch;
+        }
+      }
+      input[type="url"] {
+        flex: 1;
+        min-height: 52px;
+        padding: 0 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(2, 6, 23, 0.6);
+        color: #f1f5f9;
+        font-size: 1rem;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      input[type="url"]::placeholder {
+        color: #475569;
+      }
+      input[type="url"]:focus {
+        border-color: rgba(99, 102, 241, 0.5);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+      input[type="url"]:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .btn-analyze {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 52px;
+        padding: 0 2rem;
+        border: none;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(to right, #4f46e5, #7c3aed);
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.25);
+        transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+      }
+      .btn-analyze:hover:not(:disabled) {
+        transform: scale(1.02);
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+      }
+      .btn-analyze:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+      .btn-analyze:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .hint {
+        margin-top: 1rem;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+      .hint code {
+        border-radius: 0.25rem;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.125rem 0.375rem;
+        color: rgba(199, 210, 254, 0.8);
+        font-size: 0.7rem;
+      }
+      .api-row {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+      .api-row input {
+        width: 100%;
+        margin-top: 0.25rem;
+        min-height: 36px;
+        padding: 0 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(2, 6, 23, 0.5);
+        color: #e2e8f0;
+        font-family: ui-monospace, monospace;
+        font-size: 0.7rem;
+      }
+      .loading-box {
+        text-align: center;
+        padding: 2rem;
+      }
+      .spinner-wrap {
+        width: 3.5rem;
+        height: 3.5rem;
+        margin: 0 auto 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: spin 1.2s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .progress-track {
+        height: 6px;
+        border-radius: 9999px;
+        background: #1e293b;
+        overflow: hidden;
+        margin-top: 1.5rem;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 40%;
+        border-radius: 9999px;
+        background: linear-gradient(to right, #6366f1, #8b5cf6, #d946ef);
+        animation: progress 4s ease-in-out infinite;
+      }
+      @keyframes progress {
+        0%,
+        100% {
+          width: 0%;
+          margin-left: 0;
+        }
+        50% {
+          width: 100%;
+          margin-left: 0;
+        }
+      }
+      .toast {
+        position: fixed;
+        bottom: 1.5rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        z-index: 100;
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.25s, transform 0.25s;
+        pointer-events: none;
+        max-width: 90vw;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .toast.ok {
+        background: #14532d;
+        color: #bbf7d0;
+        border: 1px solid #166534;
+      }
+      .toast.err {
+        background: #450a0a;
+        color: #fecaca;
+        border: 1px solid #7f1d1d;
+      }
+      .meta-card {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding: 1.5rem;
+      }
+      @media (min-width: 640px) {
+        .meta-card {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+      }
+      .meta-left {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        min-width: 0;
+      }
+      .globe-ico {
+        flex-shrink: 0;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 1rem;
+        background: linear-gradient(to bottom right, #4f46e5, #6d28d9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+      }
+      .meta-title {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+        color: #fff;
+      }
+      @media (min-width: 640px) {
+        .meta-title {
+          font-size: 1.5rem;
+        }
+      }
+      .final-url {
+        margin: 0.25rem 0 0;
+        font-size: 0.875rem;
+        word-break: break-all;
+        color: rgba(199, 210, 254, 0.8);
+      }
+      .req-url {
+        margin: 0.5rem 0 0;
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .btn-ghost {
+        padding: 0.625rem 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .btn-ghost:hover {
+        border-color: rgba(99, 102, 241, 0.4);
+        background: rgba(99, 102, 241, 0.1);
+      }
+      .btn-primary-sm {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 1rem;
+        border: none;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(to right, #4f46e5, #7c3aed);
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.2);
+      }
+      h3 {
+        font-family: var(--font-display);
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #fff;
+        margin: 0 0 1rem;
+      }
+      .section {
+        margin-top: 2rem;
+      }
+      .section-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .count {
+        font-size: 0.875rem;
+        color: #64748b;
+      }
+      .empty-trackers {
+        text-align: center;
+        padding: 1.5rem;
+        border-radius: 0.75rem;
+        border: 1px dashed rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.02);
+        color: #64748b;
+        font-size: 0.875rem;
+      }
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .t-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.375rem 0.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 1px solid;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+      }
+      .t-badge span {
+        margin-right: 0.5rem;
+        padding: 0.125rem 0.375rem;
+        border-radius: 0.25rem;
+        background: rgba(0, 0, 0, 0.2);
+        font-size: 0.625rem;
+      }
+      .accent-fb {
+        background: linear-gradient(to right, #3b82f6, #38bdf8);
+        border-color: rgba(96, 165, 250, 0.3);
+        color: #dbeafe;
+      }
+      .accent-ga {
+        background: linear-gradient(to right, #10b981, #2dd4bf);
+        border-color: rgba(52, 211, 153, 0.3);
+        color: #d1fae5;
+      }
+      .accent-gtm {
+        background: linear-gradient(to right, #f97316, #fbbf24);
+        border-color: rgba(251, 191, 36, 0.3);
+        color: #ffedd5;
+      }
+      .accent-tt {
+        background: linear-gradient(to right, #f1f5f9, #cbd5e1);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: #0f172a;
+      }
+      .accent-in {
+        background: linear-gradient(to right, #0284c7, #1d4ed8);
+        border-color: rgba(56, 189, 248, 0.3);
+        color: #e0f2fe;
+      }
+      .accent-x {
+        background: linear-gradient(to right, #334155, #0f172a);
+        border-color: rgba(100, 116, 139, 0.3);
+        color: #f1f5f9;
+      }
+      .accent-pin {
+        background: linear-gradient(to right, #e11d48, #ef4444);
+        border-color: rgba(251, 113, 133, 0.3);
+        color: #fff1f2;
+      }
+      .accent-hj {
+        background: linear-gradient(to right, #8b5cf6, #a78bfa);
+        border-color: rgba(167, 139, 250, 0.3);
+        color: #ede9fe;
+      }
+      .accent-mp {
+        background: linear-gradient(to right, #c026d3, #ec4899);
+        border-color: rgba(244, 114, 182, 0.3);
+        color: #fdf4ff;
+      }
+      .accent-sg {
+        background: linear-gradient(to right, #06b6d4, #3b82f6);
+        border-color: rgba(34, 211, 238, 0.3);
+        color: #ecfeff;
+      }
+      .accent-hs {
+        background: linear-gradient(to right, #ea580c, #fb923c);
+        border-color: rgba(251, 146, 60, 0.3);
+        color: #fff7ed;
+      }
+      .accent-ic {
+        background: linear-gradient(to right, #4f46e5, #3b82f6);
+        border-color: rgba(129, 140, 248, 0.3);
+        color: #eef2ff;
+      }
+      .accent-cr {
+        background: linear-gradient(to right, #d97706, #eab308);
+        border-color: rgba(250, 204, 21, 0.3);
+        color: #fffbeb;
+      }
+      .accent-default {
+        background: linear-gradient(to right, #4f46e5, #7c3aed);
+        border-color: rgba(129, 140, 248, 0.3);
+        color: #fff;
+      }
+      .cta-grid {
+        display: grid;
+        gap: 1rem;
+      }
+      @media (min-width: 640px) {
+        .cta-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      .cta-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.06), transparent);
+        padding: 1rem;
+        transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+      }
+      .cta-card:hover {
+        border-color: rgba(99, 102, 241, 0.25);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.1);
+      }
+      .cta-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .cta-kind {
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+      }
+      .cta-text {
+        margin: 0.125rem 0 0;
+        font-size: 0.875rem;
+        font-weight: 500;
+        line-height: 1.4;
+        color: #f1f5f9;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .icon-btn {
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: #94a3b8;
+        cursor: pointer;
+        transition: border-color 0.15s, color 0.15s;
+      }
+      .icon-btn:hover {
+        border-color: rgba(99, 102, 241, 0.4);
+        color: #c7d2fe;
+      }
+      .cta-href {
+        margin-top: 0.75rem;
+        font-size: 0.75rem;
+        word-break: break-all;
+        color: #a5b4fc;
+      }
+      .cta-href a {
+        color: inherit;
+      }
+      .cta-onclick {
+        margin-top: 0.5rem;
+        max-height: 6rem;
+        overflow: auto;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(0, 0, 0, 0.3);
+        font-size: 11px;
+        line-height: 1.5;
+        color: #94a3b8;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .cta-pos {
+        margin-top: 0.5rem;
+        font-size: 10px;
+        color: #475569;
+      }
+      .scripts-wrap {
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .scripts-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border: none;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .scripts-toggle:hover {
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .scripts-body {
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        max-height: 480px;
+        overflow-y: auto;
+      }
+      .script-li {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .script-li:hover {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      .script-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .idx {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        padding: 0.125rem 0.5rem;
+        border-radius: 0.25rem;
+        background: rgba(30, 41, 59, 0.8);
+        color: #94a3b8;
+      }
+      .src-line {
+        margin-top: 0.5rem;
+        font-family: ui-monospace, monospace;
+        font-size: 0.75rem;
+        word-break: break-all;
+        color: rgba(199, 210, 254, 0.9);
+      }
+      .inline-pre {
+        margin-top: 0.5rem;
+        max-height: 9rem;
+        overflow: auto;
+        padding: 0.75rem;
+        border-radius: 0.5rem;
+        background: rgba(0, 0, 0, 0.4);
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        color: #94a3b8;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      .script-meta {
+        margin-top: 0.5rem;
+        font-size: 10px;
+        color: #475569;
+      }
+      svg {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-layer"></div>
+    <div class="bg-grid"></div>
+    <div class="glow-top"></div>
+    <div class="glow-br"></div>
+
+    <div class="wrap">
+      <header class="text-center">
+        <div class="badge-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2">
+            <path d="M12 3l1.5 4.5L18 9l-4.5 1.5L12 15l-1.5-4.5L6 9l4.5-1.5L12 3z" />
+            <path d="M5 19l1-3M19 19l-1-3" opacity="0.7" />
+          </svg>
+          Puppeteer-powered · Full DOM capture
+        </div>
+        <h1><span class="text-gradient">Landing Analyzer</span> <span style="color: #f1f5f9">Pro</span></h1>
+        <p class="sub">
+          Deconstruct any landing page: CTAs, every script tag, and known tracking pixels — in one premium
+          dashboard.
+        </p>
+      </header>
+
+      <div class="stack">
+        <section class="glass-panel">
+          <div class="card-inner">
+            <label class="label-row" for="url">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              Target URL
+            </label>
+            <div class="row">
+              <input
+                id="url"
+                type="url"
+                autocomplete="url"
+                placeholder="https://example.com/landing"
+                value="https://www.canadaloanprogram.org/engpng2.html"
+              />
+              <button type="button" class="btn-analyze" id="btnAnalyze">
+                Analyze
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </button>
+            </div>
+            <p class="hint">
+              Waits for <code>networkidle2</code> (up to 60s). Heavy SPAs may take longer.
+            </p>
+            <div class="api-row">
+              <label for="apiBase">API base (no trailing slash). Default is production; use <code>http://localhost:3001</code> for local.</label>
+              <input id="apiBase" type="text" value="https://landing-analyzer-pro.onrender.com" spellcheck="false" />
+            </div>
+          </div>
+        </section>
+
+        <div id="dynamic"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script>
+      (function () {
+        /** Default: Render production. Override in the field (saved to localStorage) for local API. */
+        var STORAGE_KEY = "landing-analyzer-api-base";
+
+        var urlInput = document.getElementById("url");
+        var apiInput = document.getElementById("apiBase");
+        var btn = document.getElementById("btnAnalyze");
+        var dynamic = document.getElementById("dynamic");
+        var toastEl = document.getElementById("toast");
+        var toastTimer;
+
+        try {
+          var saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) apiInput.value = saved;
+        } catch (_) {}
+
+        apiInput.addEventListener("change", function () {
+          try {
+            localStorage.setItem(STORAGE_KEY, apiInput.value.trim());
+          } catch (_) {}
+        });
+
+        function showToast(msg, ok) {
+          toastEl.textContent = msg;
+          toastEl.className = "toast show " + (ok ? "ok" : "err");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove("show");
+          }, 3200);
+        }
+
+        function escapeHtml(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function accentClass(accent) {
+          var map = {
+            fb: "accent-fb",
+            ga: "accent-ga",
+            gtm: "accent-gtm",
+            tt: "accent-tt",
+            in: "accent-in",
+            x: "accent-x",
+            pin: "accent-pin",
+            hj: "accent-hj",
+            mp: "accent-mp",
+            sg: "accent-sg",
+            hs: "accent-hs",
+            ic: "accent-ic",
+            cr: "accent-cr",
+          };
+          return map[accent] || "accent-default";
+        }
+
+        function renderLoading() {
+          dynamic.innerHTML =
+            '<section class="glass-panel loading-box" style="position:relative">' +
+            '<div class="pointer-events-none absolute inset-0" style="position:absolute;inset:0;background:linear-gradient(to bottom right, rgba(79,70,229,0.1), transparent, rgba(124,58,237,0.1));border-radius:1rem"></div>' +
+            '<div class="spinner-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg></div>' +
+            '<p style="font-family:var(--font-display);font-size:1.125rem;font-weight:600;color:#fff;margin:0">Analyzing landing page…</p>' +
+            '<p style="margin:0.25rem 0 0;font-size:0.875rem;color:#94a3b8">Launching headless browser &amp; capturing DOM</p>' +
+            '<div class="progress-track"><div class="progress-bar"></div></div>' +
+            "</section>";
+        }
+
+        function renderTrackers(trackers) {
+          if (!trackers.length) {
+            return (
+              '<p class="empty-trackers">No common trackers detected in scripts / HTML heuristics.</p>'
+            );
+          }
+          var html = '<div class="badges">';
+          for (var i = 0; i < trackers.length; i++) {
+            var t = trackers[i];
+            html +=
+              '<span class="t-badge ' +
+              accentClass(t.accent) +
+              '"><span>' +
+              escapeHtml(t.accent) +
+              "</span>" +
+              escapeHtml(t.label) +
+              "</span>";
+          }
+          html += "</div>";
+          return html;
+        }
+
+        function ctaPayload(cta) {
+          return JSON.stringify(
+            {
+              text: cta.text,
+              href: cta.href,
+              onclick: cta.onclick,
+              kind: cta.kind,
+              tag: cta.tag,
+              position: cta.position,
+            },
+            null,
+            2
+          );
+        }
+
+        function renderCtas(ctas) {
+          var html = '<div class="cta-grid">';
+          for (var i = 0; i < ctas.length; i++) {
+            var c = ctas[i];
+            var hrefBlock = c.href
+              ? '<p class="cta-href"><a href="' +
+                escapeHtml(c.href) +
+                '" target="_blank" rel="noopener noreferrer">' +
+                escapeHtml(c.href) +
+                ' ↗</a></p>'
+              : '<p class="cta-href" style="color:#64748b">No href</p>';
+            var onClickBlock = c.onclick
+              ? '<pre class="cta-onclick">' + escapeHtml(c.onclick) + "</pre>"
+              : "";
+            html +=
+              '<article class="cta-card">' +
+              '<div class="cta-top">' +
+              '<div style="display:flex;align-items:flex-start;gap:0.5rem">' +
+              '<span style="display:flex;width:2rem;height:2rem;align-items:center;justify-content:center;border-radius:0.5rem;background:rgba(99,102,241,0.15);color:#a5b4fc;flex-shrink:0">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11V9a3 3 0 0 1 6 0v2"/><rect x="5" y="11" width="14" height="10" rx="2"/></svg></span>' +
+              "<div>" +
+              '<p class="cta-kind">' +
+              escapeHtml(c.kind) +
+              " · " +
+              escapeHtml(c.tag) +
+              "</p>" +
+              '<p class="cta-text">' +
+              escapeHtml(c.text) +
+              "</p></div></div>" +
+              '<button type="button" class="icon-btn copy-cta" data-cta-index="' +
+              i +
+              '" title="Copy CTA JSON">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              "</button></div>" +
+              hrefBlock +
+              onClickBlock +
+              '<p class="cta-pos">pos: ' +
+              c.position.x +
+              "," +
+              c.position.y +
+              " · " +
+              c.position.width +
+              "×" +
+              c.position.height +
+              "</p></article>";
+          }
+          html += "</div>";
+          return html;
+        }
+
+        function renderScripts(scripts) {
+          var id = "scripts-body-" + Date.now();
+          var list = "";
+          for (var s = 0; s < scripts.length; s++) {
+            var sc = scripts[s];
+            var body = sc.src
+              ? '<p class="src-line">' + escapeHtml(sc.src) + "</p>"
+              : '<pre class="inline-pre">' + escapeHtml(sc.inline || "—") + "</pre>";
+            list +=
+              '<li class="script-li">' +
+              '<div class="script-head">' +
+              '<span class="idx">#' +
+              sc.index +
+              "</span>" +
+              '<button type="button" class="icon-btn copy-script" data-script-index="' +
+              s +
+              '" title="Copy">' +
+              '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+              "</button></div>" +
+              body +
+              '<p class="script-meta">' +
+              escapeHtml(sc.type) +
+              " · async=" +
+              sc.async +
+              " · defer=" +
+              sc.defer +
+              "</p></li>";
+          }
+          return (
+            '<div class="scripts-wrap">' +
+            '<button type="button" class="scripts-toggle" id="scr-toggle" aria-expanded="true">' +
+            '<div style="display:flex;align-items:center;gap:0.75rem">' +
+            '<span style="display:flex;width:2.5rem;height:2.5rem;align-items:center;justify-content:center;border-radius:0.75rem;background:rgba(30,41,59,0.8);color:#a5b4fc">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg></span>' +
+            '<div><p style="font-family:var(--font-display);font-weight:600;color:#fff;margin:0">Scripts</p>' +
+            '<p style="margin:0;font-size:0.75rem;color:#64748b">' +
+            scripts.length +
+            " tags · external + inline</p></div></div>" +
+            '<svg id="scr-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" style="transition:transform 0.25s;transform:rotate(180deg)"><path d="M6 9l6 6 6-6"/></svg>' +
+            "</button>" +
+            '<div class="scripts-body" id="' +
+            id +
+            '"><ul style="list-style:none;margin:0;padding:0">' +
+            list +
+            "</ul></div></div>"
+          );
+        }
+
+        function bindResultHandlers(data) {
+          dynamic.querySelectorAll(".copy-cta").forEach(function (el) {
+            el.addEventListener("click", function () {
+              var idx = parseInt(el.getAttribute("data-cta-index"), 10);
+              if (isNaN(idx) || !data.ctas[idx]) return;
+              copyText(ctaPayload(data.ctas[idx]), "CTA copied");
+            });
+          });
+          dynamic.querySelectorAll(".copy-script").forEach(function (el) {
+            el.addEventListener("click", function () {
+              var idx = parseInt(el.getAttribute("data-script-index"), 10);
+              if (isNaN(idx) || !data.scripts[idx]) return;
+              var sc = data.scripts[idx];
+              var block = sc.src
+                ? "src: " + sc.src + "\ntype: " + sc.type + "\nasync: " + sc.async + "\ndefer: " + sc.defer
+                : "inline (" + sc.type + ")\n" + (sc.inline || "(empty)");
+              copyText(block, "Script copied");
+            });
+          });
+          var toggle = document.getElementById("scr-toggle");
+          var body = toggle && toggle.nextElementSibling;
+          var chev = document.getElementById("scr-chev");
+          if (toggle && body) {
+            toggle.addEventListener("click", function () {
+              var open = body.style.display !== "none";
+              body.style.display = open ? "none" : "block";
+              toggle.setAttribute("aria-expanded", open ? "false" : "true");
+              if (chev) chev.style.transform = open ? "rotate(0deg)" : "rotate(180deg)";
+            });
+          }
+          document.getElementById("copyJson").addEventListener("click", function () {
+            var blob = JSON.stringify(
+              { ctas: data.ctas, scripts: data.scripts, trackers: data.trackers },
+              null,
+              2
+            );
+            copyText(blob, "JSON copied");
+          });
+          document.getElementById("exportJson").addEventListener("click", function () {
+            var blob = new Blob(
+              [JSON.stringify({ ctas: data.ctas, scripts: data.scripts, trackers: data.trackers }, null, 2)],
+              { type: "application/json" }
+            );
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "landing-analyze-" + Date.now() + ".json";
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast("Download started", true);
+          });
+        }
+
+        function copyText(text, successMsg) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () {
+                showToast(successMsg, true);
+              },
+              function () {
+                showToast("Could not copy to clipboard", false);
+              }
+            );
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand("copy");
+              showToast(successMsg, true);
+            } catch (e) {
+              showToast("Could not copy to clipboard", false);
+            }
+            document.body.removeChild(ta);
+          }
+        }
+
+        function renderResult(data) {
+          dynamic.innerHTML =
+            '<div style="display:flex;flex-direction:column;gap:2rem">' +
+            '<div class="glass-panel meta-card">' +
+            '<div class="meta-left">' +
+            '<span class="globe-ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>' +
+            "<div style='min-width:0'>" +
+            "<h2 class='meta-title'>" +
+            escapeHtml(data.meta.title) +
+            "</h2>" +
+            "<p class='final-url'>" +
+            escapeHtml(data.meta.finalUrl) +
+            "</p>" +
+            "<p class='req-url'>Requested: " +
+            escapeHtml(data.url) +
+            "</p></div></div>" +
+            '<div class="actions">' +
+            '<button type="button" class="btn-ghost" id="copyJson">Copy all JSON</button>' +
+            '<button type="button" class="btn-primary-sm" id="exportJson">' +
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
+            "Export JSON</button></div></div>" +
+            '<section class="section"><h3>Detected trackers</h3>' +
+            renderTrackers(data.trackers) +
+            "</section>" +
+            '<section class="section"><div class="section-head"><h3 style="margin:0">CTAs</h3><span class="count">' +
+            data.ctas.length +
+            " items</span></div>" +
+            renderCtas(data.ctas) +
+            "</section>" +
+            '<section class="section"><h3>Scripts</h3>' +
+            renderScripts(data.scripts) +
+            "</section></div>";
+
+          bindResultHandlers(data);
+        }
+
+        function analyze() {
+          var trimmed = urlInput.value.trim();
+          if (!trimmed) {
+            showToast("Enter a URL", false);
+            return;
+          }
+          try {
+            new URL(trimmed);
+          } catch (e) {
+            showToast("Invalid URL format", false);
+            return;
+          }
+          if (!/^https?:\/\//i.test(trimmed)) {
+            showToast("URL must start with http:// or https://", false);
+            return;
+          }
+
+          var base = apiInput.value.trim().replace(/\/$/, "");
+          if (!base) {
+            showToast("Set API base URL", false);
+            return;
+          }
+
+          btn.disabled = true;
+          urlInput.disabled = true;
+          apiInput.disabled = true;
+          renderLoading();
+
+          fetch(base + "/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: trimmed }),
+          })
+            .then(function (res) {
+              return res.json().then(function (body) {
+                return { res: res, body: body };
+              });
+            })
+            .then(function (_ref) {
+              var res = _ref.res;
+              var body = _ref.body;
+              if (!res.ok || !body.ok) {
+                showToast(body.error || "Request failed (" + res.status + ")", false);
+                dynamic.innerHTML = "";
+                return;
+              }
+              renderResult(body);
+              showToast("Analysis complete", true);
+            })
+            .catch(function () {
+              showToast("Network error — is the API running? Check API base.", false);
+              dynamic.innerHTML = "";
+            })
+            .finally(function () {
+              btn.disabled = false;
+              urlInput.disabled = false;
+              apiInput.disabled = false;
+            });
+        }
+
+        btn.addEventListener("click", analyze);
+        urlInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !btn.disabled) analyze();
+        });
+      })();
+    </script>
+  </body>
+</html>
